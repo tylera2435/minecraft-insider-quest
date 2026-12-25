@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Insider Quest Minecraft</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 30px;
+        }
+        .server-info {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .server-info h2 {
+            margin-bottom: 20px;
+            color: #00ff88;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .label {
+            color: #888;
+        }
+        .value {
+            font-weight: bold;
+        }
+        .join-button {
+            display: inline-block;
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1a1a2e;
+            background: linear-gradient(45deg, #00ff88, #00d9ff);
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.4);
+        }
+        .join-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.6);
+        }
+        .copy-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .copy-section input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 5px;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏰 Insider Quest</h1>
+        <p class="subtitle">Welcome to your Minecraft adventure</p>
+        
+        <div class="server-info">
+            <h2>Server Information</h2>
+            <div class="info-row">
+                <span class="label">Server Type:</span>
+                <span class="value">Survival</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Max Players:</span>
+                <span class="value">30</span>
+            </div>
+            <div class="info-row">
+                <span class="label">World:</span>
+                <span class="value">Insider Quest</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Online Mode:</span>
+                <span class="value">Enabled</span>
+            </div>
+        </div>
+        
+        <a href="minecraft://join.insider.quest" class="join-button">
+            Join Server!
+        </a>
+        
+        <div class="copy-section">
+            <input type="text" id="serverAddress" value="join.insider.quest" readonly>
+            <button onclick="copyAddress()">Copy Address</button>
+        </div>
+        
+        <div class="footer">
+            <p>Made with ☕ and a touch of Polish magic ✨</p>
+        </div>
+    </div>
+
+    <script>
+        function copyAddress() {
+            const input = document.getElementById('serverAddress');
+            input.select();
+            document.execCommand('copy');
+            alert('Server address copied to clipboard! Use it in your Minecraft client.');
+        }
+    </script>
+</body>
+</html>

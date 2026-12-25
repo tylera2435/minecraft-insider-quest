@@ -1,0 +1,12 @@
+{
+  "name": "minecraft-insider-quest",
+  "version": "1.0.0",
+  "description": "Landing page for Insider Quest Minecraft server",
+  "scripts": {
+    "dev": "npx serve website -l 3000",
+    "deploy": "vercel --prod"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "website/index.html",
+      "use": "@vercel/static",
+      "config": {
+        "cleanUrls": false
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ],
+  "alias": ["insider.quest", "www.insider.quest"]
+}

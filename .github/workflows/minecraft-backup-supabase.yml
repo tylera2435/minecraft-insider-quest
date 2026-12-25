@@ -1,0 +1,105 @@
+name: Minecraft Backup + Supabase Sync
+
+on:
+  schedule:
+    # Runs every 20 minutes
+    - minute: 0
+    - minute: 20
+    - minute: 40
+  workflow_dispatch: # Allow manual trigger
+
+env:
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    stops-on-fail: true
+    
+    permissions:
+      contents: write # For git commit/push
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Setup SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /home/pilot/minecraft-server
+            echo "=== Starting backup cycle ==="
+            
+            # Generate timestamp
+            TIMESTAMP=$(date -u +"%Y%m%d_%H%M%S")
+            BACKUP_NAME="github_backup_$TIMESTAMP"
+            BACKUP_DIR="/home/pilot/minecraft-server/backups"
+            
+            # Create backups directory if needed
+            mkdir -p "$BACKUP_DIR"
+            
+            # Save-off and save-all for running server
+            screen -S minecraft -p 0 -X stuff "save-off$(printf \\r)"
+            screen -S minecraft -p 0 -X stuff "save-all$(printf \\r)"
+            screen -S minecraft -p 0 -X stuff "save-on$(printf \\r)"
+            
+            sleep 5
+            
+            # Create compressed world backup
+            tar -czf "$BACKUP_DIR/${BACKUP_NAME}.tar.gz" \
+                --exclude='backups' \
+                --exclude='*.log' \
+                .
+            
+            echo "Backup created: $BACKUP_NAME"
+            
+            # Keep only last 2 backups
+            echo "=== Cleaning old backups ==="
+            ls -t $BACKUP_DIR/*.tar.gz 2>/dev/null | tail -n +3 | while read old_backup; do
+              rm -f "$old_backup"
+              echo "Deleted: $old_backup"
+            done
+            
+            # Upload to Supabase storage
+            BACKUP_URL="https://${SUPABASE_URL#https://}.supabase.co/storage/v1/object/public/backups/${BACKUP_NAME}.tar.gz"
+            
+            curl -X POST \
+              -H "Authorization: Bearer $SUPABASE_KEY" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@$BACKUP_DIR/${BACKUP_NAME}.tar.gz" \
+              "$SUPABASE_URL/storage/v1/object/public/backups/${BACKUP_NAME}.tar.gz"
+            
+            # Log to Supabase database
+            curl -X POST \
+              -H "Authorization: Bearer $SUPABASE_KEY" \
+              -H "Content-Type: application/json" \
+              -d "{\"timestamp\": \"$TIMESTAMP\", \"backup_name\": \"$BACKUP_NAME\", \"url\": \"$BACKUP_URL\"}" \
+              "$SUPABASE_URL/rest/v1/backups"
+            
+            # Clean up local backup (optional - keeps server clean)
+            # rm -f "$BACKUP_DIR/${BACKUP_NAME}.tar.gz"
+            
+            # Push backup status to chat via webhook (if configured)
+            if [ ! -z "${{ secrets.DISCORD_WEBHOOK }}" ]; then
+              BACKUP_COUNT=$(ls -1 $BACKUP_DIR/*.tar.gz 2>/dev/null | wc -l)
+              curl -H "Content-Type: application/json" \
+                   -d "{\"content\": \"✅ Minecraft backup completed: \`$BACKUP_NAME\` | \`$(date +'%H:%M:%S')\`\`n📦 Stored in Supabase | \`$(ls -1 $BACKUP_DIR/*.tar.gz 2>/dev/null | wc -l)\` local backups remaining\"}" \
+                   ${{ secrets.DISCORD_WEBHOOK }}
+            fi
+            
+            echo "=== Backup cycle complete ==="
+      
+      - name: Commit Backup Log
+        run: |
+          echo "$(date '+%Y-%m-%d %H:%M:%S') - Backup cycle completed, stored in Supabase" >> backup-log.txt
+          git config --local user.email "backup@openbot.io"
+          git config --local user.name "Minecraft Backup Bot"
+          git add backup-log.txt
+          git commit -m "Backup log [skip ci]"
+        continue-on-error: true
