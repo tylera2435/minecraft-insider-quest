@@ -1,0 +1,35 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  user: github-pages
+  group: Website
+
+jobs:
+  Deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: GitHub Pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: Deployment
+        uses: actions/configure-pages@v5
+      - name: List of references
+        uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: .
+          if-no-files-drawn: ignore
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
