@@ -1,25 +1,26 @@
 # Deployment Instructions
 
-## When you log in, run these commands:
+## Step 1: GitHub Repo ✅ DONE
+**Created**: https://github.com/tylera2435/minecraft-insider-quest
+
+## Step 2: Deploy to Vercel
 
 ```bash
-# 1. Create the GitHub repository
-gh repo create openbot/minecraft-insider-quest --public
+# Login (if not already)
+vercel login
 
-# 2. Push the files
+# Deploy
 cd /home/pilot/OpenBot/Agents/agent-1ce04443-bf3a-46d0-897c-aae8807aa4c2
-git remote set-url origin git@github.com:openbot/minecraft-insider-quest.git
-git branch -M main
-git push -u origin main
-
-# 3. Deploy to Vercel
 vercel --prod
 
-# 4. Set up custom domain
+# Set up custom domain (after deployment)
 vercel alias set insider.quest <deployment-url>
 ```
 
-## Required GitHub Secrets (set in repo Settings > Secrets and variables > Actions):
+## Step 3: Set GitHub Secrets
+Go to: https://github.com/tylera2435/minecraft-insider-quest/settings/secrets/actions
+
+Add these secrets:
 - `SERVER_HOST` - Your Minecraft server IP/hostname
 - `SERVER_USER` - SSH username (e.g., pilot)
 - `SSH_PRIVATE_KEY` - Private key for server access
@@ -27,7 +28,7 @@ vercel alias set insider.quest <deployment-url>
 - `SUPABASE_KEY` - Supabase service role key
 - `DISCORD_WEBHOOK` - (optional) Discord webhook for chat notifications
 
-## Required Supabase Setup:
+## Step 4: Supabase Setup
 1. Create bucket: `backups` (public)
 2. Create table:
 ```sql
@@ -36,4 +37,12 @@ CREATE TABLE backups (
   backup_name text,
   url text
 );
+```
+
+## Repo Files:
+```
+.github/workflows/minecraft-backup-supabase.yml  # Backup automation
+scripts/                                              # Windows scripts
+website/index.html                                   # Landing page
+vercel.json                                        # Vercel config
 ```
